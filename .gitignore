@@ -1,0 +1,25 @@
+# Supports de cours et sujet : conservés en local, ce n'est pas notre code
+/Cours/
+/Sujet/
+/Cours + Sujet/
+
+# Environnement virtuel : on partage requirements.txt, jamais le .venv
+.venv/
+
+# Caches Python et pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Éditeur
+.vscode/
+
+# Secrets (clé API CoinGecko éventuelle) : jamais dans Git
+.env
+
+# Résultats des backtests : régénérables à tout moment
+/output/
+
+# NB : le dossier data/ (CSV récupérés) est volontairement versionné,
+# pour que le projet tourne hors-ligne avec la source CSV.
