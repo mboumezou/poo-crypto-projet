@@ -149,7 +149,7 @@ Pour `n` variations journalières et une valeur `V`, le rendement total est `V_f
 
 ### Données locales ou collecte en direct
 
-Le dossier `data/` contient les CSV collectés le 23 décembre 2026. Ses quatre univers se recouvrent et représentent **142 actifs distincts**. Le marché général (`all.csv`) compte 48 actifs, `decentralized-finance-defi` 48, `layer-1` 62 et `artificial-intelligence` 36. Les dernières clôtures sont datées du 22 décembre. Les capitalisations commencent au plus tôt le 24 décembre 2025.
+Le dossier `data_csv/` contient les CSV collectés le 23 décembre 2026. Ses quatre univers se recouvrent et représentent **142 actifs distincts**. Le marché général (`all.csv`) compte 48 actifs, `decentralized-finance-defi` 48, `layer-1` 62 et `artificial-intelligence` 36. Les dernières clôtures sont datées du 22 décembre. Les capitalisations commencent au plus tôt le 24 décembre 2025.
 
 ```python
 from crypto_backtest.data import create_importer
@@ -168,7 +168,7 @@ print(local.get_universe("layer-1")[:5])
 
 La source `api` utilise les identifiants de catégories pour demander à CoinGecko les membres, les paires et les capitalisations en USD. La liste complète des thèmes peut être consultée séparément avec l’exemple ci-dessus. Binance fournit les clôtures et volumes des paires USDT. Les bougies en cours sont écartées. La pagination des paires est explicite et celle des bougies est déléguée à `python-binance`. Le client CoinGecko espace les appels de 12 secondes dans un même processus. Le quota est partagé par IP. Une collecte complète peut prendre plus de 30 minutes.
 
-Pour lancer une collecte facultative, exécuter `python -m crypto_backtest.data.download`. Les nouvelles données vont dans `data_api/`. Même l’ancien appel `ApiImporter("data")` est redirigé vers `data_api/` depuis la racine du projet. Les commandes de démonstration continuent de lire `data/`. Le document de passation dans `docs/` décrit la première version de la collecte. Cette séparation prévaut sur la mention de `data/` dans le texte d’introduction de `download.py`. Le [relevé de la partie 1](docs/modifications_partie_1.html) indique les trois lignes ajoutées.
+Pour lancer une collecte facultative, exécuter `python -m crypto_backtest.data.download`. Les nouvelles données vont dans `data_api/`. Chaque source a son propre dossier par défaut : `data_csv/` pour `csv`, `data_api/` pour `api`. Même l’appel `ApiImporter("data_csv")` est redirigé vers `data_api/` depuis la racine du projet, pour protéger les CSV livrés. Le document de passation dans `docs/` décrit la première version de la collecte, où `data_csv/` s’appelait encore `data/`. Le [relevé de la partie 1](docs/modifications_partie_1.html) indique les changements.
 
 ### Éligibilité et données manquantes
 

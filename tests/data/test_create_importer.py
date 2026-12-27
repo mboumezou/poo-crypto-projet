@@ -3,6 +3,8 @@
 Lancer : python -m pytest tests/data/test_create_importer.py -v
 """
 
+from pathlib import Path
+
 import pytest
 
 from crypto_backtest.data import create_importer
@@ -18,6 +20,13 @@ def test_create_importer_returns_the_requested_source(tmp_path, source, expected
 
     assert isinstance(importer, expected_class)
     assert importer.folder == tmp_path
+
+
+@pytest.mark.parametrize("source, expected_folder", [("api", "data_api"), ("csv", "data_csv")], ids=["api", "csv"])
+def test_each_source_has_its_own_default_folder(tmp_path, monkeypatch, source, expected_folder):
+    """Sans dossier précisé, les deux sources ne partagent jamais les mêmes fichiers."""
+    monkeypatch.chdir(tmp_path)  # ApiImporter crée ses sous-dossiers à la création
+    assert create_importer(source).folder == Path(expected_folder)
 
 
 def test_unknown_source_raises_config_error():

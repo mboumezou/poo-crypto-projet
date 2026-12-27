@@ -15,7 +15,7 @@ from crypto_backtest.exceptions import MissingDataError
 
 @pytest.fixture
 def data_folder(tmp_path):
-    """Un mini dossier data/ : un univers, puis prix et market caps de 2 cryptos."""
+    """Un mini dossier data_csv/ : un univers, puis prix et market caps de 2 cryptos."""
     for sub_folder in ("universes", "prices", "market_caps"):
         (tmp_path / sub_folder).mkdir()
 

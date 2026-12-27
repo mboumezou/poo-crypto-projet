@@ -23,10 +23,10 @@ class ApiImporter(DataImporter):
     prix de clôture et volumes sur Binance (paires USDT uniquement).
     """
 
-    def __init__(self, folder: str | Path = "data", top: int = 100) -> None:
+    def __init__(self, folder: str | Path = "data_api", top: int = 100) -> None:
         self.folder = Path(folder)
         # Garder les CSV de démonstration intacts lors d’une collecte API.
-        if self.folder.resolve() == Path("data").resolve():
+        if self.folder.resolve() == Path("data_csv").resolve():
             self.folder = Path("data_api")
         self.top = top  # taille du classement CoinGecko dans lequel on puise l'univers
         self._coingecko = CoinGeckoClient()

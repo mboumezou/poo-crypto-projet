@@ -1,6 +1,6 @@
 """Corrections des données brutes de Binance, appliquées au chargement.
 
-Les CSV du dossier data/ restent une copie exacte de ce que Binance a renvoyé.
+Les CSV du dossier data_csv/ restent une copie exacte de ce que Binance a renvoyé.
 Les corrections sont appliquées par DataImporter.load_market_data, donc de la
 même façon pour la source API et pour la source CSV. Toutes les corrections
 connues sont listées ici, et nulle part ailleurs.

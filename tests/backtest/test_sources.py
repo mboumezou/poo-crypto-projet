@@ -10,10 +10,10 @@ from crypto_backtest import run_backtest
 from crypto_backtest.data import ApiImporter, create_importer
 
 
-@pytest.mark.parametrize("folder", [None, "data", "./data", "collecte"])
+@pytest.mark.parametrize("folder", [None, "data_csv", "./data_csv", "collecte"])
 def test_api_keeps_demo_files(tmp_path, monkeypatch, folder):
     monkeypatch.chdir(tmp_path)
-    demo = Path("data/market_caps/bitcoin.csv")
+    demo = Path("data_csv/market_caps/bitcoin.csv")
     demo.parent.mkdir(parents=True)
     demo.write_text("date,market_cap\n2026-01-01,10\n")
     if folder is None:
@@ -33,7 +33,7 @@ def test_api_keeps_demo_files(tmp_path, monkeypatch, folder):
 
 def test_momentum_with_prices_only(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    folder = Path("data/prices")
+    folder = Path("data_csv/prices")
     folder.mkdir(parents=True)
     (folder / "bitcoin.csv").write_text(
         "date,close,volume\n2026-01-01,90,1\n2026-01-02,100,1\n2026-01-03,110,1\n"

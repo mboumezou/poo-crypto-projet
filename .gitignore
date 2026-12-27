@@ -21,7 +21,7 @@ __pycache__/
 # Résultats des backtests : régénérables à tout moment
 /output/
 
-# NB : le dossier data/ (CSV récupérés) est volontairement versionné,
+# NB : le dossier data_csv/ (CSV récupérés) est volontairement versionné,
 # pour que le projet tourne hors-ligne avec la source CSV.
 
 # Cache de travail, distinct du jeu de données livré

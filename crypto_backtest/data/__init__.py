@@ -19,8 +19,13 @@ from crypto_backtest.exceptions import ConfigError
 IMPORTERS = {"api": ApiImporter, "csv": CsvImporter}
 
 
-def create_importer(source: str, folder: str | Path = "data") -> DataImporter:
-    """Crée l'importateur demandé par la config : "api" (en direct) ou "csv" (hors-ligne)."""
+def create_importer(source: str, folder: str | Path | None = None) -> DataImporter:
+    """Crée l'importateur demandé par la config : "api" (en direct) ou "csv" (hors-ligne).
+
+    Sans dossier précisé, chaque source garde le sien : data_api/ ou data_csv/.
+    """
     if source not in IMPORTERS:
         raise ConfigError(f"source de données inconnue : {source!r} (choix possibles : {', '.join(IMPORTERS)})")
+    if folder is None:
+        return IMPORTERS[source]()
     return IMPORTERS[source](folder)

@@ -1,8 +1,9 @@
-"""Télécharge une fois toutes les données de la partie 1 dans le dossier data/.
+"""Télécharge une fois toutes les données de la partie 1 dans le dossier data_api/.
 
 Lancer depuis la racine du projet :  python -m crypto_backtest.data.download
 Durée : environ 30 minutes, à cause de la limite de CoinGecko (5 appels par minute).
-Ensuite, tout le projet peut travailler hors-ligne avec CsvImporter.
+Ensuite, on relit ces fichiers hors-ligne avec CsvImporter("data_api").
+Les CSV livrés avec le projet, dans data_csv/, ne sont jamais modifiés.
 """
 
 from tqdm import tqdm
@@ -15,7 +16,7 @@ THEMES = ["layer-1", "decentralized-finance-defi", "artificial-intelligence"]
 
 
 def main() -> None:
-    importer = ApiImporter("data")
+    importer = ApiImporter()
 
     # 1. Les univers : le marché complet (None), puis chaque thème (sans doublon dans coin_ids)
     coin_ids = []

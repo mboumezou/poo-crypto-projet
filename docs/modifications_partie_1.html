@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Partie 1 · Modification conservée</title>
+<title>Partie 1 · Modifications</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#172e42;font:16px/1.53 Arial,sans-serif}
 main{width:min(820px,94%);margin:28px auto;background:#fff;border:1px solid #d8e2e7;border-radius:12px;overflow:hidden}
@@ -11,18 +11,18 @@ section{padding:0 30px 22px}p{margin:8px 0 16px}code{font:0.92em/1.55 ui-monospa
 .added{background:#e2f5ee;color:#075b54}span{font:13px/1.7 monospace;user-select:none}li{margin:6px 0}
 @media(max-width:600px){section,header{padding:12px}body{font-size:15px}.ctx,.added{grid-template-columns:26px minmax(0,1fr)}}
 </style></head>
-<body><main><header><small>PROJET POO &nbsp; / &nbsp; PARTIE 1</small><h1>Un seul script modifié</h1>
-<code>crypto_backtest/data/importers/api_importer.py</code></header>
+<body><main><header><small>PROJET POO &nbsp; / &nbsp; PARTIE 1</small><h1>Un dossier par source de données</h1>
+<code>crypto_backtest/data/</code></header>
 <section><h2>Pourquoi protéger les CSV ?</h2>
-<p>CoinGecko fournit un historique glissant de 365 jours. Une nouvelle collecte dans <code>data/</code> risquait de remplacer les fichiers livrés et de faire disparaître les premières dates nécessaires à la démonstration.</p>
-<h2>Les trois lignes ajoutées</h2>
-<p>Dans le constructeur de <code>ApiImporter</code>, juste après la ligne 27 d’origine, les lignes 28 à 30 en vert redirigent les téléchargements vers <code>data_api/</code>. Les lignes grises existaient déjà.</p>
-<div class="ctx"><span>27</span><code>self.folder = Path(folder)</code></div><div class="added"><span>28</span><code># Garder les CSV de démonstration intacts lors d’une collecte API.</code></div><div class="added"><span>29</span><code>if self.folder.resolve() == Path(&quot;data&quot;).resolve():</code></div><div class="added"><span>30</span><code>    self.folder = Path(&quot;data_api&quot;)</code></div><div class="ctx"><span>31</span><code>self.top = top  # taille du classement CoinGecko dans lequel on puise l&#x27;univers</code></div>
-<h2>Conséquence pour les appels existants</h2>
-<ul><li><code>create_importer("csv")</code> lit toujours les données initiales dans <code>data/</code>.</li>
-<li><code>create_importer("api")</code> et <code>ApiImporter("data")</code> écrivent désormais dans <code>data_api/</code>. Cela vaut aussi pour le script de téléchargement, dont le texte initial indique encore <code>data/</code>.</li>
+<p>CoinGecko fournit un historique glissant de 365 jours. Une nouvelle collecte dans le dossier des CSV livrés (<code>data/</code>, renommé <code>data_csv/</code>) risquait de remplacer les fichiers livrés et de faire disparaître les premières dates nécessaires à la démonstration.</p>
+<h2>La protection ajoutée</h2>
+<p>Dans le constructeur de <code>ApiImporter</code>, les lignes 28 à 30 en vert redirigent les téléchargements vers <code>data_api/</code>. Les lignes grises existaient déjà.</p>
+<div class="ctx"><span>27</span><code>self.folder = Path(folder)</code></div><div class="added"><span>28</span><code># Garder les CSV de démonstration intacts lors d’une collecte API.</code></div><div class="added"><span>29</span><code>if self.folder.resolve() == Path(&quot;data_csv&quot;).resolve():</code></div><div class="added"><span>30</span><code>    self.folder = Path(&quot;data_api&quot;)</code></div><div class="ctx"><span>31</span><code>self.top = top  # taille du classement CoinGecko dans lequel on puise l&#x27;univers</code></div>
+<h2>Les dossiers par défaut</h2>
+<ul><li><code>create_importer("csv")</code> lit les données livrées dans <code>data_csv/</code>.</li>
+<li><code>create_importer("api")</code>, le script de téléchargement et même <code>ApiImporter("data_csv")</code> écrivent dans <code>data_api/</code>.</li>
 <li>Pour relire une nouvelle collecte, utiliser <code>create_importer("csv", folder="data_api")</code>. Les autres dossiers personnalisés sont conservés.</li></ul>
 <h2>Ce qui reste identique</h2>
-<p>Par rapport à <code>poo-crypto-projet-main.zip</code>, les onze autres scripts du dossier <code>crypto_backtest/data/</code>, les tests d’origine et les 288 CSV sont identiques. Les 16 cellules d’origine du notebook sont conservées.</p>
+<p>Par rapport à <code>poo-crypto-projet-main.zip</code>, les 288 CSV sont identiques. Seuls le nom de leur dossier, les valeurs par défaut et les textes qui le citent ont changé dans <code>__init__.py</code>, <code>download.py</code>, <code>corrections.py</code>, <code>csv_importer.py</code> et <code>api_importer.py</code>. Les 16 cellules d’origine du notebook sont conservées.</p>
 <p>Le report des prix manquants et le choix de charger ou non les capitalisations sont gérés dans la partie 2, dans <code>crypto_backtest/backtest/prices.py</code>. Les méthodes de <code>MarketData</code> et de <code>DataImporter</code> sont celles d’origine.</p>
 </section></main></body></html>
