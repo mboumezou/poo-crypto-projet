@@ -23,3 +23,7 @@ __pycache__/
 
 # NB : le dossier data/ (CSV récupérés) est volontairement versionné,
 # pour que le projet tourne hors-ligne avec la source CSV.
+
+# Cache de travail, distinct du jeu de données livré
+/data_api/
+/resultats/

@@ -2,8 +2,10 @@
 # Installation : python -m pip install -r requirements.txt
 
 pandas==3.1.2            # séries temporelles de prix et de market caps
-numpy==2.5.5             # calculs numériques (rendements, volatilité)
+numpy==2.4.6             # calculs numériques (rendements, volatilité)
 pycoingecko==3.2.0       # API CoinGecko : univers, thèmes, market caps
 python-binance==1.0.38   # API Binance : clôtures quotidiennes
 requests==2.34.2         # erreurs réseau (RequestException), importées directement par nos clients
 tqdm==4.70.2             # barre de progression du script de téléchargement
+
+matplotlib==3.11.2       # graphiques de la démo et de BacktestResult.plot()

@@ -25,6 +25,9 @@ class ApiImporter(DataImporter):
 
     def __init__(self, folder: str | Path = "data", top: int = 100) -> None:
         self.folder = Path(folder)
+        # Garder les CSV de démonstration intacts lors d’une collecte API.
+        if self.folder.resolve() == Path("data").resolve():
+            self.folder = Path("data_api")
         self.top = top  # taille du classement CoinGecko dans lequel on puise l'univers
         self._coingecko = CoinGeckoClient()
         self._binance = BinanceClient()
