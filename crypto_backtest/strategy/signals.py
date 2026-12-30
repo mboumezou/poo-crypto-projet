@@ -13,6 +13,7 @@ from crypto_backtest.strategy.history import HistoryRules
 class Signal(ABC):
     """Chaque signal attribue un score aux actifs. Le plus grand score gagne."""
 
+    # Règles par défaut. BacktestEngine les remplace par celles de la configuration.
     history = HistoryRules()
     lookback = 0  # Jours de recul nécessaires en plus de la clôture du jour.
     needs_market_caps = False  # Par défaut, les prix suffisent pour calculer le signal.
@@ -24,7 +25,7 @@ class Signal(ABC):
     def select(self, snapshot: MarketData, n: int) -> list[str]:
         """Sélectionne les n meilleurs actifs selon le signal choisi."""
         if type(n) is not int or n < 1:
-            raise ConfigError("Le nombre d'actifs doit être un entier positif.")
+            raise ConfigError(f"Le nombre d'actifs doit être un entier positif, reçu {n!r}.")
 
         scores = self.compute(snapshot)
         scores = scores.dropna()
@@ -64,7 +65,7 @@ class MomentumSignal(Signal):
 
     def __init__(self, lookback: int = 30) -> None:
         if type(lookback) is not int or lookback < 1:
-            raise ConfigError("Le momentum exige au moins un jour de recul.")
+            raise ConfigError(f"Le momentum exige au moins un jour de recul, reçu {lookback!r}.")
         self.lookback = lookback
 
     def compute(self, snapshot: MarketData) -> pd.Series:
@@ -82,7 +83,7 @@ class LowVolatilitySignal(Signal):
 
     def __init__(self, lookback: int = 30) -> None:
         if type(lookback) is not int or lookback < 2:
-            raise ConfigError("La volatilité exige au moins deux rendements.")
+            raise ConfigError(f"La volatilité exige au moins deux rendements, reçu {lookback!r}.")
         self.lookback = lookback
 
     def compute(self, snapshot: MarketData) -> pd.Series:

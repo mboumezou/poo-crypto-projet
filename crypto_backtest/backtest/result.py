@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from crypto_backtest.backtest.metrics import PerformanceMetrics
+from crypto_backtest.backtest import metrics
 
 
 @dataclass(eq=False)
@@ -30,7 +30,7 @@ class BacktestResult:
 
     def compute_metrics(self) -> dict:
         """Utilise le taux sans risque transmis par le moteur."""
-        return PerformanceMetrics.compute_metrics(self.track_record, self.risk_free_rate)
+        return metrics.compute_metrics(self.track_record, self.risk_free_rate)
 
     def __repr__(self) -> str:
         """Résumé compact lorsque le notebook affiche directement l'objet."""

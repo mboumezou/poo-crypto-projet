@@ -67,7 +67,7 @@ def test_zero_volatility_excluded_before_ranking():
 def test_caps_cannot_be_substituted_by_a_future_value(market):
     prices, caps = market
     caps = caps.astype(float)
-    # La période de chauffe inclut désormais le 30. Aucune valeur passée ne doit exister.
+    # La période de chauffe inclut le 30. Aucune valeur passée ne doit exister.
     caps.loc[:"2026-01-31"] = float("nan")
     with pytest.raises(MarketCapUnavailableError, match="365"):
         simulate(prices, caps)

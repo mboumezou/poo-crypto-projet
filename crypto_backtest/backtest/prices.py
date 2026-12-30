@@ -21,11 +21,11 @@ class PricesOnlyImporter(DataImporter):
         # load_market_data aligne cette série vide sur les dates des prix.
         return pd.Series(dtype=float)
 
-    @staticmethod
-    def valuation_prices(prices: pd.DataFrame, limit: int) -> pd.DataFrame:
-        """Réserver les prix reportés à la valorisation des positions détenues."""
-        # Une date absente du tableau compte aussi dans la limite de report.
-        daily_prices = prices.asfreq("D")
-        if limit == 0:
-            return daily_prices
-        return daily_prices.ffill(limit=limit)
+
+def valuation_prices(prices: pd.DataFrame, limit: int) -> pd.DataFrame:
+    """Réserver les prix reportés à la valorisation des positions détenues."""
+    # Une date absente du tableau compte aussi dans la limite de report.
+    daily_prices = prices.asfreq("D")
+    if limit == 0:
+        return daily_prices
+    return daily_prices.ffill(limit=limit)

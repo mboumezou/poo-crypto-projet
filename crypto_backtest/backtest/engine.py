@@ -4,9 +4,9 @@ from math import isfinite
 
 import pandas as pd
 
+from crypto_backtest.backtest import metrics
 from crypto_backtest.backtest.config import BacktestConfig
-from crypto_backtest.backtest.metrics import PerformanceMetrics
-from crypto_backtest.backtest.prices import PricesOnlyImporter
+from crypto_backtest.backtest.prices import PricesOnlyImporter, valuation_prices
 from crypto_backtest.backtest.result import BacktestResult
 from crypto_backtest.data import DataImporter, MarketData, create_importer
 from crypto_backtest.exceptions import ConfigError, MissingDataError
@@ -144,7 +144,7 @@ class BacktestEngine:
         data = self._load_data()
         dates = pd.date_range(self.config.start_date, self.config.end_date, freq="D")
         observed = data.prices
-        prices = PricesOnlyImporter.valuation_prices(observed, self.config.max_fill_days)
+        prices = valuation_prices(observed, self.config.max_fill_days)
         observed = observed.reindex(dates)
 
         # Ne pas prolonger artificiellement la période couverte par les données.
@@ -155,7 +155,6 @@ class BacktestEngine:
         # Jour initial : aucun rendement avant la constitution du portefeuille.
         first = dates[0]
         weights = self._rebalance(data, first)
-        self._check_prices(observed.loc[first, weights.index], first)
         value = self.config.initial_value
 
         values = {first: value}
@@ -192,9 +191,8 @@ class BacktestEngine:
             if pending and observed.loc[today, weights.index].notna().all():
                 before = weights
                 weights = self._rebalance(data, today)
-                self._check_prices(observed.loc[today, weights.index], today)
                 targets[today] = weights
-                turnover[today] = PerformanceMetrics.compute_turnover(before, weights)
+                turnover[today] = metrics.compute_turnover(before, weights)
                 pending = False
 
             values[today] = value

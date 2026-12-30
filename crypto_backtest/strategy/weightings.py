@@ -13,6 +13,7 @@ from crypto_backtest.strategy.history import HistoryRules
 class Weighting(ABC):
     """Chaque méthode fournit des valeurs brutes. Leur somme est ramenée à 1."""
 
+    # Règles par défaut. BacktestEngine les remplace par celles de la configuration.
     history = HistoryRules()
     lookback = 0  # Aucun recul nécessaire pour les poids égaux ou par capitalisation.
     needs_market_caps = False  # Par défaut, la pondération ne requiert pas de capitalisations.
@@ -48,11 +49,7 @@ class Weighting(ABC):
             if pd.isna(value) or not isfinite(value) or value <= 0:
                 raise MissingDataError(f"Pondération impossible pour {asset}.")
 
-        total = raw.sum()
-        if not isfinite(total) or total <= 0:
-            raise MissingDataError("La somme des valeurs brutes est invalide.")
-
-        return raw / total
+        return raw / raw.sum()
 
 
 class EqualWeight(Weighting):
@@ -82,7 +79,7 @@ class InverseVolatilityWeight(Weighting):
 
     def __init__(self, lookback: int = 30) -> None:
         if type(lookback) is not int or lookback < 2:
-            raise ConfigError("La volatilité exige au moins deux rendements.")
+            raise ConfigError(f"La volatilité exige au moins deux rendements, reçu {lookback!r}.")
         self.lookback = lookback
 
     def _volatility(self, prices: pd.DataFrame) -> pd.Series:

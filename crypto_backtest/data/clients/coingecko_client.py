@@ -56,6 +56,8 @@ class CoinGeckoClient:
         market_caps = market_caps[~market_caps.index.duplicated(keep="first")]
         return market_caps[market_caps > 0]  # CoinGecko met 0 quand il ne connaît pas la market cap
 
+    # L'ordre compte : @retry est à l'extérieur, donc chaque nouvel essai
+    # repasse par @rate_limited et respecte la limite d'appels.
     @retry(exceptions=(ApiError,), times=3, delay=30)
     @rate_limited(calls_per_minute=5)
     def _call(self, endpoint, **params):

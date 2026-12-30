@@ -15,6 +15,15 @@ from crypto_backtest.data.importers.importer import DataImporter
 from crypto_backtest.data.market_data import MarketData
 from crypto_backtest.exceptions import ConfigError
 
+__all__ = [
+    "DataImporter",
+    "ApiImporter",
+    "CsvImporter",
+    "MarketData",
+    "IMPORTERS",
+    "create_importer",
+]
+
 # Valeur de la config -> classe d'importateur. Nouvelle source = une ligne de plus.
 IMPORTERS = {"api": ApiImporter, "csv": CsvImporter}
 

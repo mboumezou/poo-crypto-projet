@@ -29,6 +29,7 @@ def rate_limited(calls_per_minute: int):
 
     return decorator
 
+
 def retry(exceptions: tuple[type[Exception], ...], times: int = 3, delay: float = 1.0):
     """Relance la fonction décorée si elle lève une des exceptions listées.
 

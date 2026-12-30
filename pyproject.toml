@@ -1,0 +1,7 @@
+# Configuration de pytest
+[tool.pytest.ini_options]
+# Avertissements internes aux librairies de Binance, sans effet sur le projet.
+filterwarnings = [
+    "ignore::DeprecationWarning:binance.*",
+    "ignore::DeprecationWarning:websockets.*",
+]

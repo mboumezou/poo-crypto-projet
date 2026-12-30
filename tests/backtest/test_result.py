@@ -1,15 +1,12 @@
 """Test du point d'entrée public et des sorties sur les CSV fournis."""
 
-from pathlib import Path
-
 import pandas as pd
 import pytest
 
 from crypto_backtest import run_backtest
 
 
-def test_end_to_end(tmp_path, monkeypatch):
-    monkeypatch.chdir(Path(__file__).resolve().parents[2])
+def test_end_to_end(tmp_path, project_root):
     result = run_backtest({
         "start_date": "2026-01-01", "end_date": "2026-02-02",
         "universe": {"assets": ["bitcoin", "ethereum"]},
@@ -33,9 +30,8 @@ def test_end_to_end(tmp_path, monkeypatch):
     assert record["track_record"].tolist() == pytest.approx(result.track_record.tolist())
 
 
-def test_documented_demo_is_reproducible(monkeypatch):
-    monkeypatch.chdir(Path(__file__).resolve().parents[2])
-    # Ancien dictionnaire, sans les paramètres sur les données manquantes.
+def test_documented_demo_is_reproducible(project_root):
+    # Les paramètres sur les données manquantes gardent leurs valeurs par défaut.
     result = run_backtest({
         "start_date": "2026-01-01", "end_date": "2026-12-22",
         "universe": {"theme": "decentralized-finance-defi"},

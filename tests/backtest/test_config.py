@@ -44,6 +44,8 @@ def test_constraint_priority(config):
     {"start_date": "01/01/2026"}, {"end_date": "2026-01-01"},
     {"n_assets": True}, {"initial_value": 0}, {"risk_free_rate": -1},
     {"signal": {"type": "momentum", "lookbak": 5}}, {"source": "test"},
+    {"signal": {"type": "momentun"}}, {"weighting": {"type": "risk_parity"}},
+    {"signal": {"type": "low_volatility", "lookback": 1}},
     {"universe": {"assets": ["a", "a"]}},
     {"universe": {"assets": ["a", "b"], "theme": "layer-1"}},
     {"constraints": {"max_weight": 0.4}},

@@ -2,6 +2,8 @@
 
 Projet de programmation orientée objet · Paris Dauphine – PSL · M2 272 · 2026–2027
 
+**Auteurs :** Mohamed Boumezou et Tarik Bourdji
+
 À partir d’un dictionnaire Python, `run_backtest` construit un indice de marché, un indice thématique ou une stratégie quantitative. Le portefeuille est investi à 100 % et valorisé chaque jour, week-ends compris. Les données fournies permettent de reproduire les résultats hors ligne.
 
 **Pour découvrir le projet**, commencer par [demo_backtests.ipynb](demo_backtests.ipynb). Pour comprendre les classes et suivre un calcul à la main, lire le [guide de lecture](docs/guide_lecture.md). Le notebook [demo_donnees.ipynb](demo_donnees.ipynb) détaille les importateurs et les tests intermédiaires.
@@ -168,7 +170,7 @@ print(local.get_universe("layer-1")[:5])
 
 La source `api` utilise les identifiants de catégories pour demander à CoinGecko les membres, les paires et les capitalisations en USD. La liste complète des thèmes peut être consultée séparément avec l’exemple ci-dessus. Binance fournit les clôtures et volumes des paires USDT. Les bougies en cours sont écartées. La pagination des paires est explicite et celle des bougies est déléguée à `python-binance`. Le client CoinGecko espace les appels de 12 secondes dans un même processus. Le quota est partagé par IP. Une collecte complète peut prendre plus de 30 minutes.
 
-Pour lancer une collecte facultative, exécuter `python -m crypto_backtest.data.download`. Les nouvelles données vont dans `data_api/`. Chaque source a son propre dossier par défaut : `data_csv/` pour `csv`, `data_api/` pour `api`. Même l’appel `ApiImporter("data_csv")` est redirigé vers `data_api/` depuis la racine du projet, pour protéger les CSV livrés. Le document de passation dans `docs/` décrit la première version de la collecte, où `data_csv/` s’appelait encore `data/`. Le [relevé de la partie 1](docs/modifications_partie_1.html) indique les changements.
+Pour lancer une collecte facultative, exécuter `python -m crypto_backtest.data.download`. Les nouvelles données vont dans `data_api/`. Chaque source a son propre dossier par défaut : `data_csv/` pour `csv`, `data_api/` pour `api`. Même l’appel `ApiImporter("data_csv")` est redirigé vers `data_api/` depuis la racine du projet, pour protéger les CSV livrés.
 
 ### Éligibilité et données manquantes
 

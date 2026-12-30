@@ -3,7 +3,8 @@
 import pandas as pd
 import pytest
 
-from crypto_backtest.backtest.prices import PricesOnlyImporter
+from crypto_backtest import run_backtest
+from crypto_backtest.backtest.prices import valuation_prices
 from crypto_backtest.data import MarketData
 from crypto_backtest.exceptions import MissingDataError
 from tests.backtest.helpers import simulate
@@ -13,11 +14,11 @@ def test_fill_uses_calendar_days_without_modifying_prices():
     dates = pd.to_datetime(["2026-01-01", "2026-01-05", "2026-01-06"])
     prices = pd.DataFrame({"A": [100, None, 120], "B": [None, 50, 60]}, index=dates)
     data = MarketData(prices, prices, prices)
-    filled = PricesOnlyImporter.valuation_prices(data.prices, limit=3)
+    filled = valuation_prices(data.prices, limit=3)
     assert filled["A"].iloc[:4].tolist() == [100, 100, 100, 100]
     assert pd.isna(filled.loc["2026-01-05", "A"])
     assert filled["B"].iloc[:4].isna().all()
-    assert pd.isna(PricesOnlyImporter.valuation_prices(data.prices, limit=1).loc["2026-01-03", "A"])
+    assert pd.isna(valuation_prices(data.prices, limit=1).loc["2026-01-03", "A"])
     pd.testing.assert_frame_equal(data.prices, prices)
 
 
@@ -70,11 +71,7 @@ def test_momentum_does_not_read_caps_or_buy_at_filled_price():
     assert strict.target_weights["A"].eq(1).all()
 
 
-def test_sun_redenomination_on_real_data(monkeypatch):
-    from pathlib import Path
-    from crypto_backtest import run_backtest
-
-    monkeypatch.chdir(Path(__file__).resolve().parents[2])
+def test_sun_redenomination_on_real_data(project_root):
     result = run_backtest({
         "start_date": "2021-06-01", "end_date": "2021-06-18",
         "universe": {"theme": "decentralized-finance-defi"},

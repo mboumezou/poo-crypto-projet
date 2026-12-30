@@ -79,14 +79,19 @@ class BacktestConfig:
         assets = universe.get("assets")
         if assets is not None:
             if not isinstance(assets, (list, tuple)):
-                raise ConfigError("universe.assets doit contenir une liste d'identifiants.")
+                raise ConfigError(
+                    f"universe.assets doit contenir une liste d'identifiants, reçu {assets!r}."
+                )
             assets = tuple(assets)
 
         try:
             start = date.fromisoformat(config["start_date"])
             end = date.fromisoformat(config["end_date"])
         except (TypeError, ValueError) as exc:
-            raise ConfigError("Dates attendues au format AAAA-MM-JJ.") from exc
+            raise ConfigError(
+                "Dates attendues au format AAAA-MM-JJ, "
+                f"reçu {config['start_date']!r} et {config['end_date']!r}."
+            ) from exc
 
         # cls(...) appelle le constructeur généré par @dataclass, puis __post_init__.
         return cls(
@@ -114,27 +119,38 @@ class BacktestConfig:
         if type(self.start_date) is not date or type(self.end_date) is not date:
             raise ConfigError("Utilisez from_dict pour convertir les dates écrites en texte.")
         if self.start_date >= self.end_date:
-            raise ConfigError("La date de début doit précéder la date de fin.")
+            raise ConfigError(
+                f"La date de début ({self.start_date}) doit précéder "
+                f"la date de fin ({self.end_date})."
+            )
         self._check_name(self.source, "source")
         if self.source not in IMPORTERS:
             choices = ", ".join(IMPORTERS)
             raise ConfigError(f"Source inconnue : {self.source!r}. Choix possibles : {choices}.")
         if self.rebalance not in ("daily", "weekly", "monthly"):
-            raise ConfigError("rebalance doit valoir 'daily', 'weekly' ou 'monthly'.")
-
-        # Les fabriques vérifieront que ces noms existent dans leur registre.
-        self._check_name(self.signal, "signal.type")
-        self._check_name(self.weighting, "weighting.type")
+            raise ConfigError(
+                "rebalance doit valoir 'daily', 'weekly' ou 'monthly', "
+                f"reçu {self.rebalance!r}."
+            )
 
         self._check_positive_int(self.n_assets, "n_assets")
         self._check_positive_int(self.min_history_days, "min_history_days")
         self._check_positive_int(self.signal_lookback, "signal.lookback")
         self._check_positive_int(self.weighting_lookback, "weighting.lookback")
 
+        # La fabrique refuse un nom inconnu ou une fenêtre trop courte.
+        StrategyFactory.create_signal(self.signal, self.signal_lookback)
+        StrategyFactory.create_weighting(self.weighting, self.weighting_lookback)
+
         if not self._is_number(self.min_data_ratio) or not 0 < self.min_data_ratio <= 1:
-            raise ConfigError("min_data_ratio doit être strictement positif et au plus égal à 1.")
+            raise ConfigError(
+                "min_data_ratio doit être strictement positif et au plus égal à 1, "
+                f"reçu {self.min_data_ratio!r}."
+            )
         if type(self.max_fill_days) is not int or self.max_fill_days < 0:
-            raise ConfigError("max_fill_days doit être un entier positif ou nul.")
+            raise ConfigError(
+                f"max_fill_days doit être un entier positif ou nul, reçu {self.max_fill_days!r}."
+            )
 
         if self.theme is not None:
             self._check_name(self.theme, "universe.theme")
@@ -149,12 +165,20 @@ class BacktestConfig:
             if len(set(self.assets)) != len(self.assets):
                 raise ConfigError("La liste d'actifs contient des doublons.")
             if len(self.assets) < self.n_assets:
-                raise ConfigError("La liste contient moins de cryptos que n_assets.")
+                raise ConfigError(
+                    f"La liste contient {len(self.assets)} crypto(s), "
+                    f"c'est moins que n_assets ({self.n_assets})."
+                )
 
         if not self._is_number(self.initial_value) or self.initial_value <= 0:
-            raise ConfigError("initial_value doit être strictement positive.")
+            raise ConfigError(
+                f"initial_value doit être strictement positive, reçu {self.initial_value!r}."
+            )
         if not self._is_number(self.risk_free_rate) or self.risk_free_rate <= -1:
-            raise ConfigError("Le taux annuel doit être fini et supérieur à -100 %.")
+            raise ConfigError(
+                "risk_free_rate doit être un nombre fini supérieur à -1, "
+                f"reçu {self.risk_free_rate!r}."
+            )
 
         self._check_constraints()
 
@@ -177,14 +201,14 @@ class BacktestConfig:
             if name not in StrategyFactory.constraint_names():
                 raise ConfigError(f"Contrainte inconnue : {name}.")
             if not self._is_number(limit):
-                raise ConfigError(f"Le seuil de {name} doit être un nombre fini.")
+                raise ConfigError(f"Le seuil de {name} doit être un nombre fini, reçu {limit!r}.")
 
             # Pour N actifs, le poids maximal et le HHI valent chacun au moins 1/N.
             if name in ("max_weight", "max_concentration"):
                 if not 1 / self.n_assets <= limit <= 1:
                     raise ConfigError(
                         f"Pour {self.n_assets} actifs, {name} doit être compris "
-                        f"entre 1/{self.n_assets} et 1."
+                        f"entre 1/{self.n_assets} et 1, reçu {limit!r}."
                     )
 
     @property
@@ -215,7 +239,7 @@ class BacktestConfig:
     def _check_keys(values: dict, allowed: tuple, section: str) -> None:
         """Repère les sections mal formées et les paramètres inconnus."""
         if not isinstance(values, dict):
-            raise ConfigError(f"{section} doit être un dictionnaire.")
+            raise ConfigError(f"{section} doit être un dictionnaire, reçu {values!r}.")
         for key in values:
             if key not in allowed:
                 raise ConfigError(f"Paramètre inconnu : {section}.{key}")
@@ -223,13 +247,13 @@ class BacktestConfig:
     @staticmethod
     def _check_name(value: str, name: str) -> None:
         if not isinstance(value, str) or not value.strip():
-            raise ConfigError(f"{name} doit être une chaîne non vide.")
+            raise ConfigError(f"{name} doit être une chaîne non vide, reçu {value!r}.")
 
     @staticmethod
     def _check_positive_int(value: int, name: str) -> None:
         # En Python, True et False sont aussi des int. Ici on les refuse.
         if type(value) is not int or value < 1:
-            raise ConfigError(f"{name} doit être un entier strictement positif.")
+            raise ConfigError(f"{name} doit être un entier strictement positif, reçu {value!r}.")
 
     @staticmethod
     def _is_number(value: object) -> bool:

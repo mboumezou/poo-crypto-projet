@@ -48,13 +48,13 @@ class Constraint(ABC):
 
         # Les calculs flottants peuvent donner 0.9999999999999999 au lieu de 1.
         if not isclose(weights.sum(), 1.0, rel_tol=TOLERANCE):
-            raise ConfigError("La somme des poids doit être égale à 1.")
+            raise ConfigError(f"La somme des poids doit être égale à 1, reçu {weights.sum()}.")
 
     @staticmethod
     def _check_limit(value: float, name: str) -> None:
         """Vérifie un plafond exprimé en décimal."""
         if isinstance(value, bool) or not isinstance(value, Real) or not 0 <= value <= 1:
-            raise ConfigError(f"{name} doit être un nombre entre 0 et 1.")
+            raise ConfigError(f"{name} doit être un nombre entre 0 et 1, reçu {value!r}.")
 
     @staticmethod
     def apply_all(weights: pd.Series, constraints: list["Constraint"]) -> pd.Series:
